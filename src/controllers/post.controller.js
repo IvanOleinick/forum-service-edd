@@ -1,4 +1,4 @@
-import postService from "../services/post.service.js";
+ import postService from "../services/post.service.js";
 
 class PostController {
     async createPost(req, res, next) {
