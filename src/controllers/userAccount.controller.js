@@ -1,103 +1,67 @@
 import userAccountService from "../services/userAccount.service.js";
 
 class UserAccountController {
-
-    async register(req, res) {
+    async register(req, res, next) {
         try {
-            const userData = req.body;
-            const createdUser = await userAccountService.register(userData);
-
-            if (!createdUser) {
-                return res.sendStatus(409);
-            }
-
-            const { password, ...userWithoutPassword } = createdUser;
-            return res.status(200).json(userWithoutPassword);
-        } catch (e) {
-            return res.status(500).json({ error: e.message });
+            const userAccount = await userAccountService.register(req.body);
+            return res.status(201).json(userAccount);
+        } catch (err) {
+            return next(err);
         }
     }
 
-    async getUser(req, res) {
+    async login(req, res, next) {
+        // TODO login in controller
+    }
+
+    async deleteUser(req, res, next) {
         try {
-            const login = req.params.user;
-            const user = await userAccountService.getUser(login);
-
-            if (!user) {
-                return res.sendStatus(404);
-            }
-
-            const { password, ...userWithoutPassword } = user;
-            return res.status(200).json(userWithoutPassword);
-        } catch (e) {
-            return res.status(500).json({ error: e.message });
+            const userAccount = await userAccountService.removeUser(req.params.user);
+            return res.json(userAccount);
+        } catch (err) {
+            return next(err);
         }
     }
 
-    async removeUser(req, res) {
+    async updateUser(req, res, next) {
         try {
-            const login = req.params.user;
-            const deletedUser = await userAccountService.removeUser(login);
-
-            if (!deletedUser) {
-                return res.sendStatus(404);
-            }
-
-            const { password, ...userWithoutPassword } = deletedUser;
-            return res.status(200).json(userWithoutPassword);
-        } catch (e) {
-            return res.status(500).json({ error: e.message });
+            const userAccount = await userAccountService.updateUser(req.params.user, req.body);
+            return res.json(userAccount);
+        } catch (err) {
+            return next(err);
         }
     }
 
-    async updateUser(req, res) {
+    async addRole(req, res, next) {
+        const {user, role} = req.params;
         try {
-            const login = req.params.user;
-            const updateData = req.body;
-            const updatedUser = await userAccountService.updateUser(login, updateData);
-
-            if (!updatedUser) {
-                return res.sendStatus(404);
-            }
-
-            const { password, ...userWithoutPassword } = updatedUser;
-            return res.status(200).json(userWithoutPassword);
-        } catch (e) {
-            return res.status(500).json({ error: e.message });
+            const userRoles = await userAccountService.changeRoles(user, role, true);
+            return res.json(userRoles);
+        } catch (err) {
+            return next(err);
         }
     }
 
-    async addRole(req, res) {
+    async deleteRole(req, res, next) {
+        const {user, role} = req.params;
         try {
-            const login = req.params.user;
-            const role = req.params.role;
-            const updatedUser = await userAccountService.changeRole(login, role, true);
-
-            if (!updatedUser) {
-                return res.sendStatus(404);
-            }
-
-            const { password, ...userWithoutPassword } = updatedUser;
-            return res.status(200).json(userWithoutPassword);
-        } catch (e) {
-            return res.status(500).json({ error: e.message });
+            const userRoles = await userAccountService.changeRoles(user, role, false);
+            return res.json(userRoles);
+        } catch (err) {
+            return next(err);
         }
     }
 
-    async deleteRole(req, res) {
+    async changePassword(req, res, next) {
+        // TODO change password in controller
+    }
+
+    async getUser(req, res, next) {
         try {
-            const login = req.params.user;
-            const role = req.params.role;
-            const updatedUser = await userAccountService.deleteRole(login, role);
-
-            if (!updatedUser) {
-                return res.sendStatus(404);
-            }
-
-            const { password, ...userWithoutPassword } = updatedUser;
-            return res.status(200).json(userWithoutPassword);
-        } catch (e) {
-            return res.status(500).json({ error: e.message });
+            const userAccount = await userAccountService.getUser(req.params.user);
+            return res.json(userAccount);
+        } catch (err) {
+            return next(err);
         }
     }
 }

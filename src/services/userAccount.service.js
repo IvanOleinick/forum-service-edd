@@ -1,26 +1,57 @@
+import userAccountRepository from '../repositories/userAccount.repository.js';
+
 class UserAccountService {
     async register(user) {
-     //TODO: register user
-    }
-    async getUser(login) {
-        //TODO: login user
-    }
-    async removeUser(login){
-    //TODO: delete user
-    }
-    async updateUser(login,user){
-        //TODO: update user
-    }
-    async changeRole(login,role,isAddRole){
-        //TODO: add role to user
-    }
-    async deleteRole(login,role){
-        //TODO: delete role from user
-    }
-    async changePassword(login,newPassword){
-        //TODO: change password
+        try {
+            return await userAccountRepository.addUser(user);
+
+        } catch (err) {
+            console.log(err);
+            throw new Error('User with this login already exists');
+        }
     }
 
+    async getUser(login) {
+        const userAccount = await userAccountRepository.findUser(login);
+        if (!userAccount) {
+            throw new Error(`User with login ${login} not found`)
+        }
+        return userAccount;
+    }
+
+    async removeUser(login) {
+        const userAccount = await userAccountRepository.findUser(login);
+        if (!userAccount) {
+            throw new Error(`User with login ${login} not found`)
+        }
+        return userAccount;
+    }
+
+    async updateUser(login, user) {
+        const userAccount = await userAccountRepository.updateUser(login, user);
+        if (!userAccount) {
+            throw new Error(`User with login ${login} not found`)
+        }
+    }
+
+    async changeRoles(login, role, isAddRole) {
+        role = role.toUpperCase();
+        let userAccount;
+        if (isAddRole) {
+            userAccount = await userAccountRepository.addRole(login, role);
+        } else {
+            userAccount = await userAccountRepository.removeRole(login, role);
+        }
+        if (!userAccount) {
+            throw new Error(`User with login ${login} not found`)
+        }
+        const {roles, userName = login} = userAccount;
+        return {roles, login: userName};
+    }
+
+    async changePassword(login, newPassword) {
+        // TODO: change password
+    }
 }
 
 export default new UserAccountService();

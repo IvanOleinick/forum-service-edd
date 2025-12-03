@@ -1,8 +1,8 @@
 const errorHandler = (err, req, res, next) => {
     console.log(err.stack);
-    const contains = err.message.includes('not found');
 
-    if(err.message && contains) {
+
+    if(err.message && err.message.includes('not found')) {
         return res.status(404).json({
             status: 'Not found',
             code: 404,
@@ -10,6 +10,15 @@ const errorHandler = (err, req, res, next) => {
             path: req.path
         });
     }
+    if(err.message && err.message.includes('User with this login already exists')) {
+        return res.status(409).json({
+            status: 'Conflict',
+            code: 409,
+            message: err.message,
+            path: req.path
+        });
+    }
+
 
     return res.status(500).json({
         status: 'Internal server error',
