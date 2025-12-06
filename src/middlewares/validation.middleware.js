@@ -18,7 +18,26 @@ const schemas = {
     dateFormat: Joi.object({
         dateFrom: Joi.date().iso().required(),
         dateTo: Joi.date().iso().required()
+    }),
+    register: Joi.object({
+        firstName: Joi.string().required(),
+        lastName: Joi.string().required(),
+        login: Joi.string().required(),
+        password: Joi.string().required()
+    }),
+    updateUser: Joi.object({
+        firstName: Joi.string(),
+        lastName: Joi.string(),
+    }).unknown(false),
+
+    roleParams: Joi.object({
+        user: Joi.string().required(),
+        role: Joi.string().insensitive().valid('ADMIN', 'USER', 'MODERATOR').required()
+    }).unknown(false),
+    changePassword: Joi.object({
+        password: Joi.string().min(1).required()
     })
+
 }
 
 const validate = (schemaName, target = 'body') => (req, res, next) => {

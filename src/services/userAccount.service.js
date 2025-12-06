@@ -1,3 +1,4 @@
+import bcrypt from "bcrypt";
 import userAccountRepository from '../repositories/userAccount.repository.js';
 
 class UserAccountService {
@@ -5,8 +6,8 @@ class UserAccountService {
         try {
             return await userAccountRepository.addUser(user);
 
-        } catch (err) {
-            console.log(err);
+        } catch (e) {
+            console.log(e);
             throw new Error('User with this login already exists');
         }
     }
@@ -50,8 +51,15 @@ class UserAccountService {
     }
 
     async changePassword(login, newPassword) {
-        // TODO: change password
+        const salt = await bcrypt.genSalt(12);
+        const hashedPassword = await bcrypt.hash(newPassword, salt);
+        const userAccount = await userAccountRepository.changePassword(login, hashedPassword);
+        if (!userAccount) {
+            throw new Error(`User with login ${login} not found`);
+        }
+        return userAccount;
     }
+
 }
 
 export default new UserAccountService();

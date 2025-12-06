@@ -10,9 +10,8 @@ const app = express()
 app.use(express.json())
 
 app.use('/forum', postRoutes)
-
-app.use(errorHandler)
 app.use('/account', userAccountRouter);
+app.use(errorHandler)
 
 
 const connectDB = async () => {

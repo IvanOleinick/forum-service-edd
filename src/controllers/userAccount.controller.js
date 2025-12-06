@@ -4,6 +4,7 @@ class UserAccountController {
     async register(req, res, next) {
         try {
             const userAccount = await userAccountService.register(req.body);
+
             return res.status(201).json(userAccount);
         } catch (err) {
             return next(err);
@@ -53,7 +54,14 @@ class UserAccountController {
     }
 
     async changePassword(req, res, next) {
-        // TODO change password in controller
+        const {login} = req.params;
+        const {password} = req.body;
+        try {
+            await userAccountService.changePassword(login, password);
+            return res.sendStatus(204);
+        } catch (err) {
+            return next(err);
+        }
     }
 
     async getUser(req, res, next) {
