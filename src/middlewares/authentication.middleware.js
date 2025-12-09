@@ -1,7 +1,9 @@
 import UserAccount from '../models/userAccount.model.js';
 
 const authentication = async (req, res, next) => {
-    if (req.path === '/account/register' || req.path === '/account/login') {
+    if (
+        req.path === '/account/register' ||
+        req.path === '/account/login' || (req.method === 'GET' && req.path === '/forum/posts')) {
         return next();
     }
 
